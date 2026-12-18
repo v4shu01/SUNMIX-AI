@@ -1,0 +1,134 @@
+{
+  "entities": {
+    "UserPreferences": {
+      "title": "User Preferences",
+      "description": "Synced SUNMIX AI appearance, orb preset, provider, voice, and emotion settings (no API keys stored).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["BLACK", "WHITE"],
+          "description": "Active visual theme."
+        },
+        "activeOrbId": {
+          "type": "string",
+          "description": "Selected live animated orb preset ID."
+        },
+        "selectedProvider": {
+          "type": "string",
+          "description": "Active AI provider label."
+        },
+        "customBaseUrl": {
+          "type": "string",
+          "description": "Optional custom OpenAI-compatible base URL."
+        },
+        "selectedVoice": {
+          "type": "string",
+          "description": "Selected assistant voice profile."
+        },
+        "selectedEmotion": {
+          "type": "string",
+          "description": "Selected assistant behavior and emotion tone."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "themeMode", "activeOrbId", "selectedProvider", "selectedVoice", "selectedEmotion", "createdAt", "updatedAt"]
+    },
+    "MemoryItem": {
+      "title": "Memory Item",
+      "description": "User-authored personal memory persisted for SUNMIX AI context.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "content": {
+          "type": "string",
+          "description": "Memory text shown in the saved list."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the memory is pinned to the top."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "content", "pinned", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "Chat Message",
+      "description": "Single conversation turn between user and SUNMIX AI.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["USER", "AI"],
+          "description": "Speaker role."
+        },
+        "content": {
+          "type": "string",
+          "description": "Message text body."
+        },
+        "providerLabel": {
+          "type": "string",
+          "description": "Provider name that generated or handled the turn."
+        },
+        "emotionTag": {
+          "type": "string",
+          "description": "Emotion tone active during the turn."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written with FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written with FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "role", "content", "providerLabel", "emotionTag", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Per-user preferences document (settingId = 'preferences')."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryItem" },
+      "description": "Per-user assistant memories subcollection."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Per-user chat message history subcollection."
+    }
+  }
+}

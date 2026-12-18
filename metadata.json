@@ -1,0 +1,6 @@
+{
+  "name": "SUNMIX AI",
+  "description": "Next-generation AI assistant with 28 live animated orb presets, multi-provider support, smart tools, memories, and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

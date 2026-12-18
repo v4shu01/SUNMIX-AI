@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+
+    <!-- Soft ambient golden halo (transparent background, no square box) -->
+    <path android:pathData="M144,144m-96,0a96,96 0,1 1,192 0a96,96 0,1 1,-192 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="144"
+                android:centerY="144"
+                android:gradientRadius="96"
+                android:type="radial">
+                <item android:color="#66FBBF24" android:offset="0.0" />
+                <item android:color="#26D97706" android:offset="0.55" />
+                <item android:color="#00D97706" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Outer golden dashed orbit ring -->
+    <path
+        android:pathData="M144,144m-74,0a74,74 0,1 1,148 0a74,74 0,1 1,-148 0"
+        android:strokeWidth="2.5"
+        android:strokeColor="#B3F59E0B"
+        android:fillColor="#00000000" />
+
+    <!-- Tilted golden energy ellipse 1 -->
+    <group
+        android:pivotX="144"
+        android:pivotY="144"
+        android:rotation="28">
+        <path
+            android:pathData="M144,144m-68,0a68,30 0,1 1,136 0a68,30 0,1 1,-136 0"
+            android:strokeWidth="3.5"
+            android:strokeColor="#E6FBBF24"
+            android:fillColor="#00000000" />
+    </group>
+
+    <!-- Tilted golden energy ellipse 2 -->
+    <group
+        android:pivotX="144"
+        android:pivotY="144"
+        android:rotation="-34">
+        <path
+            android:pathData="M144,144m-62,0a62,27 0,1 1,124 0a62,27 0,1 1,-124 0"
+            android:strokeWidth="2.8"
+            android:strokeColor="#CCEAB308"
+            android:fillColor="#00000000" />
+    </group>
+
+    <!-- Glowing Golden Energy Orb Core -->
+    <path android:pathData="M144,144m-40,0a40,40 0,1 1,80 0a40,40 0,1 1,-80 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="132"
+                android:centerY="130"
+                android:gradientRadius="52"
+                android:type="radial">
+                <item android:color="#FFFFFBEB" android:offset="0.0" />
+                <item android:color="#FFFACC15" android:offset="0.35" />
+                <item android:color="#FFF59E0B" android:offset="0.72" />
+                <item android:color="#FFEA580C" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Specular highlight -->
+    <path
+        android:pathData="M131,128m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0"
+        android:fillColor="#66FFFFFF" />
+</vector>

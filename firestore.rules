@@ -1,0 +1,128 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserPreferences(data, userId) {
+      return data.userId == userId &&
+        data.themeMode in ['BLACK', 'WHITE'] &&
+        data.activeOrbId is string && data.activeOrbId.size() >= 1 && data.activeOrbId.size() <= 64 &&
+        data.selectedProvider is string && data.selectedProvider.size() >= 1 && data.selectedProvider.size() <= 64 &&
+        (!('customBaseUrl' in data) || (data.customBaseUrl is string && data.customBaseUrl.size() <= 300)) &&
+        data.selectedVoice is string && data.selectedVoice.size() >= 1 && data.selectedVoice.size() <= 64 &&
+        data.selectedEmotion is string && data.selectedEmotion.size() >= 1 && data.selectedEmotion.size() <= 64 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMemoryItem(data, userId) {
+      return data.userId == userId &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 500 &&
+        data.pinned is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidChatMessage(data, userId) {
+      return data.userId == userId &&
+        data.role in ['USER', 'AI'] &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 16000 &&
+        data.providerLabel is string && data.providerLabel.size() >= 1 && data.providerLabel.size() <= 64 &&
+        data.emotionTag is string && data.emotionTag.size() >= 1 && data.emotionTag.size() <= 64 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    // Per-user settings (e.g. /users/{userId}/settings/preferences)
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isOwner(userId) && isValidId(settingId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(settingId) &&
+        incoming().keys().hasAll(['userId', 'themeMode', 'activeOrbId', 'selectedProvider', 'selectedVoice', 'selectedEmotion', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'themeMode', 'activeOrbId', 'selectedProvider', 'customBaseUrl', 'selectedVoice', 'selectedEmotion', 'createdAt', 'updatedAt']) &&
+        isValidUserPreferences(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(settingId) &&
+        isValidUserPreferences(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['themeMode', 'activeOrbId', 'selectedProvider', 'customBaseUrl', 'selectedVoice', 'selectedEmotion', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(settingId);
+    }
+
+    // Per-user memories
+    match /users/{userId}/memories/{memoryId} {
+      allow get: if isOwner(userId) && isValidId(memoryId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(memoryId) &&
+        incoming().keys().hasAll(['userId', 'content', 'pinned', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'content', 'pinned', 'createdAt', 'updatedAt']) &&
+        isValidMemoryItem(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(memoryId) &&
+        isValidMemoryItem(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['content', 'pinned', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(memoryId);
+    }
+
+    // Per-user chat messages
+    match /users/{userId}/messages/{messageId} {
+      allow get: if isOwner(userId) && isValidId(messageId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(messageId) &&
+        incoming().keys().hasAll(['userId', 'role', 'content', 'providerLabel', 'emotionTag', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'role', 'content', 'providerLabel', 'emotionTag', 'createdAt', 'updatedAt']) &&
+        isValidChatMessage(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(messageId) &&
+        isValidChatMessage(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().role == existing().role &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['content', 'providerLabel', 'emotionTag', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(messageId);
+    }
+  }
+}
